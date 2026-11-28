@@ -1,16 +1,33 @@
 {
-  "version": "3.150",
+  "version": "3.152",
   "major": 3,
-  "patch": 150,
-  "releaseDate": "2026-11-27",
-  "title": "Update v3.150: Warnhinweis bei deaktiviertem Autosave im Utility-Fenster & Karteneditor",
-  "description": "Zeigt eine dezente permanente Warnung mit direktem Aktivieren-Button in der Utility-Info und beim Anlegen neuer Karten, wenn kein Autosave aktiv ist.",
+  "patch": 152,
+  "releaseDate": "2026-11-28",
+  "title": "Update v3.152: Favoriten-Sortierung per Verschieben statt Tauschen",
+  "description": "Verbessert das Sortieren der Favoriten-Karten auf Desktop und Touch: Ziel- und Zwischenkarten rücken sauber nach statt während des Ziehens zu tauschen.",
   "changes": [
-    "Permanenter dezenter Warnhinweis im Footer der Utility-Info (direkt über den Aktions-Buttons) bei deaktiviertem Autosave",
-    "Permanenter Warnhinweis im Footer des Karteneditors (beim Anlegen neuer Karten über Abbrechen/Speichern) bei deaktiviertem Autosave",
-    "Direkter Aktivieren-Button zum sofortigen Verknüpfen einer lokalen Backup-Datei oder Google Cloud-Sync"
+    "Favoriten-Karten werden beim Loslassen auf die Zielposition eingefügt, sodass getroffene Karten ein Feld nach links (bzw. beim Zurückziehen nach hinten) weiterrutschen und der letzte Platz zuverlässig ans Ende setzt",
+    "Touch-Sortierung auf Smartphone/Tablet überarbeitet: verhindert unbeabsichtigtes Tauschen und Scrollen während des Ziehens, reagiert im Sortiermodus sofort und zeigt die Zielmarkierung („Hierhin“ / „Ans Ende“)"
   ],
   "history": [
+    {
+      "version": "3.152",
+      "releaseDate": "2026-11-28",
+      "title": "Favoriten-Sortierung per Verschieben statt Tauschen",
+      "changes": [
+        "Favoriten-Karten werden beim Loslassen auf die Zielposition eingefügt, sodass getroffene Karten ein Feld nach links (bzw. beim Zurückziehen nach hinten) weiterrutschen und der letzte Platz zuverlässig ans Ende setzt",
+        "Touch-Sortierung auf Smartphone/Tablet überarbeitet: verhindert unbeabsichtigtes Tauschen und Scrollen während des Ziehens, reagiert im Sortiermodus sofort und zeigt die Zielmarkierung („Hierhin“ / „Ans Ende“)"
+      ]
+    },
+    {
+      "version": "3.151",
+      "releaseDate": "2026-11-28",
+      "title": "Favoriten-Stern sauber von Karten-Auswahl getrennt",
+      "changes": [
+        "Favoriten-Stern in der Ecke strukturell vom Klickbereich zum Öffnen der Karte getrennt (inkl. Schutzrand, größerem Tippfeld und Unterdrückung des Drag-/Hold-Starts)",
+        "Verhindert das unbeabsichtigte Verschieben oder Öffnen der Karte beim Hinzufügen oder Entfernen eines Favoriten auf PC, Tablet und Smartphone"
+      ]
+    },
     {
       "version": "3.150",
       "releaseDate": "2026-11-27",

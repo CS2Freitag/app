@@ -276,65 +276,40 @@ export const MapGrid: React.FC<MapGridProps> = ({
             return (
               <div
                 key={map.id}
-                onClick={() => handleCardClick(map)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleCardClick(map);
-                  }
-                }}
-                className={`map-card group relative flex flex-col justify-between rounded-xl border bg-zinc-900/50 light:bg-white hover:bg-zinc-900 light:hover:bg-zinc-50 transition-all duration-100 overflow-hidden shadow-sm cursor-pointer select-none active:scale-[0.96] active:brightness-110 active:border-amber-400 active:ring-2 active:ring-amber-400/90 ${
+                className={`map-card relative flex flex-col justify-between rounded-xl border bg-zinc-900/50 light:bg-white transition-all duration-100 overflow-hidden shadow-sm select-none ${
                   isPressed
                     ? 'is-pressing scale-[0.96] brightness-110 border-amber-400 ring-2 ring-amber-400/90 shadow-[0_0_20px_rgba(251,191,36,0.35)]'
-                    : 'border-zinc-800/90 light:border-zinc-300 hover:border-amber-400/60'
+                    : 'border-zinc-800/90 light:border-zinc-300 has-[.map-card-trigger:hover]:bg-zinc-900 light:has-[.map-card-trigger:hover]:bg-zinc-50 has-[.map-card-trigger:hover]:border-amber-400/60'
                 }`}
               >
                 {isPressed && (
                   <div className="pointer-events-none absolute inset-0 z-20 bg-amber-400/15 ring-2 ring-inset ring-amber-400/60 rounded-xl" />
                 )}
-                {/* Top preview & banner */}
+
+                {/* Dedicated Favorite Star Zone at top-right (structurally separated from map open click) */}
                 <div
-                  className="relative aspect-video w-full overflow-hidden bg-zinc-950 light:bg-zinc-200"
+                  data-star-zone="true"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  className="absolute top-0 right-0 z-30 p-2"
                 >
-                  <img
-                    src={resolveAssetPath(map.image)}
-                    alt={`${map.name} Overview`}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 opacity-85 group-hover:opacity-100"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/icon.svg';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-black/20" />
-
-                  {/* Multi-level indicator if map has lower level */}
-                  <div className="absolute bottom-2 left-2 flex items-center gap-1.5">
-                    {map.lowerImage && (
-                      <div className="flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-900/90 light:bg-white text-zinc-300 light:text-zinc-700 border border-zinc-700 light:border-zinc-300 backdrop-blur-xs">
-                        <Layers className="w-3 h-3 text-zinc-400 light:text-zinc-500" />
-                        <span>{isDe ? '2 Ebenen' : '2 Levels'}</span>
-                      </div>
-                    )}
-                    {map.isCustomTactic && (
-                      <div className="flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-950/90 text-sky-300 border border-sky-500/50 backdrop-blur-xs">
-                        <span>{isDe ? 'Taktik' : 'Tactic'}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Favorite Star at top-right */}
                   <button
                     type="button"
+                    data-card-action="true"
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       onToggleFavorite(map.id, e);
                     }}
-                    className={`absolute top-2 right-2 p-2 rounded-lg backdrop-blur-md transition-all active:scale-90 ${
+                    className={`flex items-center justify-center w-9 h-9 rounded-xl backdrop-blur-md transition-colors cursor-pointer ${
                       isFav
-                        ? 'bg-amber-400/20 text-amber-400 border border-amber-400/40 shadow-xs'
-                        : 'bg-zinc-900/60 light:bg-zinc-100/80 text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900 border border-zinc-700/60 light:border-zinc-300 hover:bg-zinc-800'
+                        ? 'bg-zinc-950/85 text-amber-400 border border-amber-400/60 hover:bg-amber-400/25 hover:border-amber-400 shadow-sm'
+                        : 'bg-zinc-950/80 light:bg-zinc-100/90 text-zinc-400 light:text-zinc-600 hover:text-amber-300 light:hover:text-zinc-900 border border-zinc-700/80 light:border-zinc-300 hover:border-amber-400/50 hover:bg-zinc-900'
                     }`}
                     title={
                       isFav
@@ -345,7 +320,15 @@ export const MapGrid: React.FC<MapGridProps> = ({
                         ? 'Zu Favoriten hinzufügen'
                         : 'Add to favorites'
                     }
-                    aria-label="Toggle favorite"
+                    aria-label={
+                      isFav
+                        ? isDe
+                          ? 'Aus Favoriten entfernen'
+                          : 'Remove from favorites'
+                        : isDe
+                        ? 'Zu Favoriten hinzufügen'
+                        : 'Add to favorites'
+                    }
                   >
                     <Star
                       className={`w-4 h-4 ${isFav ? 'fill-amber-400 text-amber-400' : 'text-zinc-300 light:text-zinc-500'}`}
@@ -353,28 +336,92 @@ export const MapGrid: React.FC<MapGridProps> = ({
                   </button>
                 </div>
 
-                {/* Card Body */}
-                <div className="p-3.5 flex flex-col justify-between flex-1">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h3 className="font-extrabold text-base text-zinc-100 light:text-zinc-950 group-hover:text-white transition-colors">
-                        {map.name}
-                      </h3>
-                      <div className="flex items-center gap-1">
-                        {onExportSingleMap && (
+                {/* Clickable Map Selection Area (sibling of Star Zone) */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    if (
+                      e.target instanceof HTMLElement &&
+                      e.target.closest('[data-star-zone="true"], [data-card-action="true"]')
+                    ) {
+                      return;
+                    }
+                    handleCardClick(map);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleCardClick(map);
+                    }
+                  }}
+                  className="map-card-trigger group flex flex-col justify-between flex-1 cursor-pointer focus:outline-hidden"
+                >
+                  {/* Top preview & banner */}
+                  <div className="relative aspect-video w-full overflow-hidden bg-zinc-950 light:bg-zinc-200">
+                    <img
+                      src={resolveAssetPath(map.image)}
+                      alt={`${map.name} Overview`}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 opacity-85 group-hover:opacity-100 pointer-events-none"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/icon.svg';
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-black/20 pointer-events-none" />
+
+                    {/* Multi-level indicator if map has lower level */}
+                    <div className="absolute bottom-2 left-2 flex items-center gap-1.5 pointer-events-none">
+                      {map.lowerImage && (
+                        <div className="flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-900/90 light:bg-white text-zinc-300 light:text-zinc-700 border border-zinc-700 light:border-zinc-300 backdrop-blur-xs">
+                          <Layers className="w-3 h-3 text-zinc-400 light:text-zinc-500" />
+                          <span>{isDe ? '2 Ebenen' : '2 Levels'}</span>
+                        </div>
+                      )}
+                      {map.isCustomTactic && (
+                        <div className="flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-950/90 text-sky-300 border border-sky-500/50 backdrop-blur-xs">
+                          <span>{isDe ? 'Taktik' : 'Tactic'}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-3.5 flex flex-col justify-between flex-1">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h3 className="font-extrabold text-base text-zinc-100 light:text-zinc-950 group-hover:text-white transition-colors">
+                          {map.name}
+                        </h3>
+                        <div
+                          className="flex items-center gap-1"
+                          onMouseDown={(e) => e.stopPropagation()}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onTouchStart={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {onExportSingleMap && (
+                            <button
+                              type="button"
+                              data-card-action="true"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onExportSingleMap(map, e);
+                              }}
+                              className="p-1.5 rounded-md text-zinc-500 light:text-zinc-600 hover:text-sky-300 hover:bg-zinc-800/80 light:hover:bg-zinc-200 transition-colors cursor-pointer"
+                              title={isDe ? 'Diese Karte als JSON exportieren' : 'Export this map as JSON'}
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={(e) => onExportSingleMap(map, e)}
-                            className="p-1.5 rounded-md text-zinc-500 light:text-zinc-600 hover:text-sky-300 hover:bg-zinc-800/80 light:hover:bg-zinc-200 transition-colors"
-                            title={isDe ? 'Diese Karte als JSON exportieren' : 'Export this map as JSON'}
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                          <button
-                            type="button"
-                            onClick={(e) => onEditMap(map, e)}
-                            className="p-1.5 rounded-md text-zinc-500 light:text-zinc-600 hover:text-zinc-200 light:hover:text-zinc-900 hover:bg-zinc-800/80 light:hover:bg-zinc-200 transition-colors"
+                            data-card-action="true"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditMap(map, e);
+                            }}
+                            className="p-1.5 rounded-md text-zinc-500 light:text-zinc-600 hover:text-zinc-200 light:hover:text-zinc-900 hover:bg-zinc-800/80 light:hover:bg-zinc-200 transition-colors cursor-pointer"
                             title={isDe ? 'Karte bearbeiten / umbenennen' : 'Edit / rename map'}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -382,27 +429,28 @@ export const MapGrid: React.FC<MapGridProps> = ({
                         </div>
                       </div>
 
-                    <p className="text-xs text-zinc-400 light:text-zinc-600 line-clamp-2 mb-3">
-                      {isDe ? map.descriptionDe : map.descriptionEn}
-                    </p>
-                  </div>
+                      <p className="text-xs text-zinc-400 light:text-zinc-600 line-clamp-2 mb-3">
+                        {isDe ? map.descriptionDe : map.descriptionEn}
+                      </p>
+                    </div>
 
-                  {/* Main Action Button for the Map */}
-                  <div className="pt-2 border-t border-zinc-800/70 light:border-zinc-200 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono text-zinc-400 light:text-zinc-500">
-                      {map.callouts.length} Callouts
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCardClick(map);
-                      }}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-zinc-100 light:bg-zinc-900 text-zinc-950 light:text-white hover:bg-white light:hover:bg-zinc-800 active:scale-90 active:brightness-75 active:ring-2 active:ring-amber-400/60 transition-all duration-75 shadow-xs cursor-pointer group-hover:ring-2 group-hover:ring-zinc-400"
-                    >
-                      <span>{isDe ? 'Callouts Vollbild' : 'Fullscreen'}</span>
-                      <ChevronRight className="w-3 h-3" />
-                    </button>
+                    {/* Main Action Button for the Map */}
+                    <div className="pt-2 border-t border-zinc-800/70 light:border-zinc-200 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono text-zinc-400 light:text-zinc-500">
+                        {map.callouts.length} Callouts
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCardClick(map);
+                        }}
+                        className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-zinc-100 light:bg-zinc-900 text-zinc-950 light:text-white hover:bg-white light:hover:bg-zinc-800 active:scale-90 active:brightness-75 active:ring-2 active:ring-amber-400/60 transition-all duration-75 shadow-xs cursor-pointer group-hover:ring-2 group-hover:ring-zinc-400"
+                      >
+                        <span>{isDe ? 'Callouts Vollbild' : 'Fullscreen'}</span>
+                        <ChevronRight className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

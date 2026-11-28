@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Star, ChevronRight, ChevronDown, GripVertical, Check, Layers } from 'lucide-react';
 import { MapData, Language } from '../types';
 import { resolveAssetPath } from '../utils/assets';
+import { reorderFavoriteIds } from '../utils/favoriteReorder';
 
 interface FavoritesSectionProps {
   favoriteMaps: MapData[];
@@ -56,6 +57,44 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
   const longPressTimerRef = useRef<number | null>(null);
   const isLongPressRef = useRef<boolean>(false);
   const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const draggedIdRef = useRef<string | null>(null);
+  const dragOverIdRef = useRef<string | null>(null);
+
+  const startDragState = (id: string) => {
+    draggedIdRef.current = id;
+    dragOverIdRef.current = id;
+    setDraggedId(id);
+    setDragOverId(id);
+  };
+
+  const updateDragOverState = (id: string | null) => {
+    dragOverIdRef.current = id;
+    setDragOverId((prev) => (prev === id ? prev : id));
+  };
+
+  const clearDragState = () => {
+    draggedIdRef.current = null;
+    dragOverIdRef.current = null;
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  useEffect(() => {
+    const gridEl = gridRef.current;
+    if (!gridEl) return;
+
+    const preventScrollDuringDrag = (e: TouchEvent) => {
+      if (draggedIdRef.current && isSortingMode) {
+        e.preventDefault();
+      }
+    };
+
+    gridEl.addEventListener('touchmove', preventScrollDuringDrag, { passive: false });
+    return () => {
+      gridEl.removeEventListener('touchmove', preventScrollDuringDrag);
+    };
+  }, [isSortingMode, isCollapsed, favoriteMaps.length]);
 
   if (favoriteMaps.length === 0) {
     return (
@@ -77,36 +116,13 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
     );
   }
 
-  // Reorder helper function
+  // Reorder helper function (shifts target/intermediate cards instead of swapping)
   const reorder = (sourceId: string, targetId: string) => {
-    if (sourceId === targetId) return;
     const currentIds = favoriteMaps.map((m) => m.id);
-    const sourceIdx = currentIds.indexOf(sourceId);
-    const targetIdx = currentIds.indexOf(targetId);
-    if (sourceIdx === -1 || targetIdx === -1) return;
-
-    const newIds = [...currentIds];
-    const [removed] = newIds.splice(sourceIdx, 1);
-    newIds.splice(targetIdx, 0, removed);
-
-    onReorderFavorites(newIds);
-  };
-
-  // Long press handler start
-  const handlePressStart = (mapId: string, clientX: number, clientY: number) => {
-    isLongPressRef.current = false;
-    touchStartPosRef.current = { x: clientX, y: clientY };
-
-    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
-
-    longPressTimerRef.current = window.setTimeout(() => {
-      isLongPressRef.current = true;
-      setIsSortingMode(true);
-      setDraggedId(mapId);
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate(40);
-      }
-    }, 350);
+    const newIds = reorderFavoriteIds(currentIds, sourceId, targetId);
+    if (newIds !== currentIds) {
+      onReorderFavorites(newIds);
+    }
   };
 
   // Long press cancel/clear
@@ -117,57 +133,110 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
     }
   };
 
-  // HTML5 Drag & Drop handlers
+  // Long press handler start
+  const handlePressStart = (
+    mapId: string,
+    clientX: number,
+    clientY: number,
+    target?: EventTarget | null
+  ) => {
+    if (
+      target instanceof HTMLElement &&
+      target.closest('[data-star-zone="true"], [data-card-action="true"]')
+    ) {
+      return;
+    }
+    isLongPressRef.current = false;
+    touchStartPosRef.current = { x: clientX, y: clientY };
+
+    handlePressCancel();
+
+    longPressTimerRef.current = window.setTimeout(() => {
+      isLongPressRef.current = true;
+      setIsSortingMode(true);
+      startDragState(mapId);
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(40);
+      }
+    }, 350);
+  };
+
+  // HTML5 Drag & Drop handlers (Desktop)
   const handleDragStart = (e: React.DragEvent, mapId: string) => {
+    if (
+      e.target instanceof HTMLElement &&
+      e.target.closest('[data-star-zone="true"], [data-card-action="true"]')
+    ) {
+      e.preventDefault();
+      return;
+    }
+    handlePressCancel();
     e.dataTransfer.setData('text/plain', mapId);
     e.dataTransfer.effectAllowed = 'move';
-    setDraggedId(mapId);
+    startDragState(mapId);
   };
 
   const handleDragOver = (e: React.DragEvent, mapId: string) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    if (dragOverId !== mapId) {
-      setDragOverId(mapId);
-    }
+    updateDragOverState(mapId);
   };
 
   const handleDrop = (e: React.DragEvent, targetId: string) => {
     e.preventDefault();
-    const sourceId = e.dataTransfer.getData('text/plain') || draggedId;
-    if (sourceId) {
+    const sourceId = e.dataTransfer.getData('text/plain') || draggedIdRef.current;
+    if (sourceId && sourceId !== targetId) {
       reorder(sourceId, targetId);
     }
-    setDraggedId(null);
-    setDragOverId(null);
+    clearDragState();
   };
 
   const handleDragEnd = () => {
-    setDraggedId(null);
-    setDragOverId(null);
+    clearDragState();
   };
 
-  // Touch Drag Handlers
+  // Touch Drag Handlers (commits reorder on drop so intermediate cards don't swap mid-drag)
+  const handleTouchStart = (e: React.TouchEvent, mapId: string) => {
+    if (
+      e.target instanceof HTMLElement &&
+      e.target.closest('[data-star-zone="true"], [data-card-action="true"]')
+    ) {
+      return;
+    }
+    const touch = e.touches[0];
+    if (!touch) return;
+
+    if (isSortingMode) {
+      isLongPressRef.current = true;
+      touchStartPosRef.current = { x: touch.clientX, y: touch.clientY };
+      startDragState(mapId);
+      return;
+    }
+
+    handlePressStart(mapId, touch.clientX, touch.clientY, e.target);
+  };
+
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!touchStartPosRef.current) return;
     const touch = e.touches[0];
+    if (!touch) return;
     const dx = Math.abs(touch.clientX - touchStartPosRef.current.x);
     const dy = Math.abs(touch.clientY - touchStartPosRef.current.y);
 
     if (dx > 8 || dy > 8) {
-      if (!isLongPressRef.current) {
+      if (!isLongPressRef.current && !draggedIdRef.current) {
         handlePressCancel();
       }
     }
 
-    if (draggedId && isSortingMode) {
+    if (draggedIdRef.current && isSortingMode) {
       const elem = document.elementFromPoint(touch.clientX, touch.clientY);
       if (elem) {
         const cardElem = elem.closest('[data-favorite-id]') as HTMLElement | null;
         if (cardElem) {
           const targetId = cardElem.getAttribute('data-favorite-id');
-          if (targetId && targetId !== draggedId) {
-            reorder(draggedId, targetId);
+          if (targetId) {
+            updateDragOverState(targetId);
           }
         }
       }
@@ -176,8 +245,16 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
 
   const handleTouchEnd = () => {
     handlePressCancel();
-    setDraggedId(null);
-    setDragOverId(null);
+    const sourceId = draggedIdRef.current;
+    const targetId = dragOverIdRef.current;
+    if (sourceId && targetId && sourceId !== targetId && isSortingMode) {
+      reorder(sourceId, targetId);
+    }
+    clearDragState();
+    touchStartPosRef.current = null;
+    window.setTimeout(() => {
+      isLongPressRef.current = false;
+    }, 80);
   };
 
   return (
@@ -248,11 +325,15 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
       </div>
 
       {!isCollapsed && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 min-[2100px]:grid-cols-6 gap-3">
-          {favoriteMaps.map((map) => {
+        <div
+          ref={gridRef}
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 min-[2100px]:grid-cols-6 gap-3"
+        >
+          {favoriteMaps.map((map, idx) => {
             const isDraggingThis = draggedId === map.id;
-            const isDragOverThis = dragOverId === map.id;
+            const isDragOverThis = dragOverId === map.id && draggedId !== map.id;
             const isPressed = pressedFavId === map.id;
+            const isLastSlot = idx === favoriteMaps.length - 1;
 
             return (
               <div
@@ -263,108 +344,173 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                 onDragOver={(e) => handleDragOver(e, map.id)}
                 onDrop={(e) => handleDrop(e, map.id)}
                 onDragEnd={handleDragEnd}
-                onMouseDown={(e) => handlePressStart(map.id, e.clientX, e.clientY)}
+                onMouseDown={(e) => {
+                  if (!isSortingMode) {
+                    handlePressStart(map.id, e.clientX, e.clientY, e.target);
+                  }
+                }}
                 onMouseUp={handlePressCancel}
                 onMouseLeave={handlePressCancel}
-                onTouchStart={(e) => {
-                  const touch = e.touches[0];
-                  handlePressStart(map.id, touch.clientX, touch.clientY);
-                }}
+                onTouchStart={(e) => handleTouchStart(e, map.id)}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
-                onClick={(e) => {
-                  if (isLongPressRef.current) {
+                onTouchCancel={handleTouchEnd}
+                onContextMenu={(e) => {
+                  if (isSortingMode || draggedId) {
                     e.preventDefault();
-                    e.stopPropagation();
-                    isLongPressRef.current = false;
-                    return;
-                  }
-                  if (!isSortingMode) {
-                    handleFavoriteSelect(map);
                   }
                 }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    if (!isSortingMode) {
-                      handleFavoriteSelect(map);
-                    }
-                  }
-                }}
-                className={`map-card group relative cursor-pointer overflow-hidden rounded-xl border transition-all duration-100 shadow-md p-3 text-left select-none ${
+                className={`map-card relative overflow-hidden rounded-xl border transition-all duration-100 shadow-md text-left select-none ${
+                  isSortingMode || draggedId ? 'touch-none' : ''
+                } ${
                   isDraggingThis
                     ? 'opacity-40 border-amber-400 scale-95 ring-2 ring-amber-400/50'
                     : isDragOverThis
-                    ? 'border-amber-400 bg-amber-400/10 scale-102 ring-2 ring-amber-400'
+                    ? 'border-amber-400 bg-amber-400/15 scale-102 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.28)]'
                     : isPressed
                     ? 'is-pressing scale-[0.96] brightness-110 border-amber-400 ring-2 ring-amber-400/90 shadow-[0_0_20px_rgba(251,191,36,0.35)]'
                     : isSortingMode
-                    ? 'border-amber-400/60 bg-zinc-900/90 light:bg-zinc-100 animate-pulse cursor-grab active:cursor-grabbing'
-                    : 'border-zinc-800 light:border-zinc-300 bg-zinc-900/60 light:bg-white hover:bg-zinc-800/80 light:hover:bg-zinc-100 hover:border-amber-400/60 active:scale-[0.96] active:brightness-110 active:border-amber-400'
+                    ? `border-amber-400/60 bg-zinc-900/90 light:bg-zinc-100 cursor-grab active:cursor-grabbing ${
+                        !draggedId ? 'animate-pulse' : ''
+                      }`
+                    : 'border-zinc-800 light:border-zinc-300 bg-zinc-900/60 light:bg-white has-[.map-card-trigger:hover]:bg-zinc-800/80 light:has-[.map-card-trigger:hover]:bg-zinc-100 has-[.map-card-trigger:hover]:border-amber-400/60'
                 }`}
               >
                 {isPressed && (
                   <div className="pointer-events-none absolute inset-0 z-20 bg-amber-400/15 ring-2 ring-inset ring-amber-400/60 rounded-xl" />
                 )}
-                {/* Top row: Grip handle when sorting / Name & Favorite Star */}
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    {isSortingMode && (
-                      <GripVertical className="w-4 h-4 text-amber-400 shrink-0 cursor-grab" />
-                    )}
-                    <div className="min-w-0">
-                      <h3 className="font-extrabold text-sm text-zinc-100 light:text-zinc-950 group-hover:text-white transition-colors truncate">
-                        {map.name}
-                      </h3>
-                      <span className="text-[11px] text-zinc-400 light:text-zinc-600">
-                        {map.callouts.length} Callouts
-                      </span>
-                    </div>
+                {isDragOverThis && (
+                  <div className="pointer-events-none absolute bottom-2 left-2 z-30 rounded-md bg-amber-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-zinc-950 shadow-md">
+                    {isLastSlot
+                      ? isDe
+                        ? 'Ans Ende'
+                        : 'To end'
+                      : isDe
+                      ? 'Hierhin'
+                      : 'Drop here'}
                   </div>
+                )}
 
+                {/* Dedicated Favorite Star Zone (structurally separated from map open click) */}
+                <div
+                  data-star-zone="true"
+                  draggable={false}
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    handlePressCancel();
+                  }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    handlePressCancel();
+                  }}
+                  onTouchStart={(e) => {
+                    e.stopPropagation();
+                    handlePressCancel();
+                  }}
+                  onDragStart={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  className="absolute top-0 right-0 z-30 p-2"
+                >
                   <button
                     type="button"
+                    data-card-action="true"
+                    draggable={false}
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
+                      handlePressCancel();
                       onToggleFavorite(map.id, e);
                     }}
-                    className="p-1.5 rounded-md hover:bg-zinc-700/50 light:hover:bg-zinc-200 text-amber-400 transition-transform active:scale-90 shrink-0"
+                    className="flex items-center justify-center w-9 h-9 rounded-xl border border-amber-400/40 bg-amber-400/15 hover:bg-amber-400/30 hover:border-amber-400 text-amber-400 transition-colors cursor-pointer shadow-xs"
                     title={
                       isDe ? 'Aus Favoriten entfernen' : 'Remove from favorites'
                     }
-                    aria-label="Remove favorite"
+                    aria-label={isDe ? 'Aus Favoriten entfernen' : 'Remove from favorites'}
                   >
                     <Star className="w-4 h-4 fill-amber-400" />
                   </button>
                 </div>
 
-                {/* Radar Preview Thumbnail */}
-                <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-zinc-950 light:bg-zinc-200 border border-zinc-800/80 light:border-zinc-300 flex items-center justify-center">
-                  <img
-                    src={resolveAssetPath(map.image)}
-                    alt={`${map.name} Radar`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100 pointer-events-none"
-                    loading="lazy"
-                    draggable={false}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/icon.svg';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent pointer-events-none" />
-                  {map.lowerImage && (
-                    <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-900/90 light:bg-white text-zinc-300 light:text-zinc-700 border border-zinc-800 light:border-zinc-300 backdrop-blur-xs pointer-events-none">
-                      <Layers className="w-3 h-3 text-zinc-400 light:text-zinc-500" />
-                      <span>{isDe ? '2 Ebenen' : '2 Levels'}</span>
+                {/* Clickable Map Selection Area (sibling of Star Zone) */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    if (
+                      e.target instanceof HTMLElement &&
+                      e.target.closest('[data-star-zone="true"], [data-card-action="true"]')
+                    ) {
+                      return;
+                    }
+                    if (isLongPressRef.current) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      isLongPressRef.current = false;
+                      return;
+                    }
+                    if (!isSortingMode) {
+                      handleFavoriteSelect(map);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (!isSortingMode) {
+                        handleFavoriteSelect(map);
+                      }
+                    }
+                  }}
+                  className="map-card-trigger group p-3 text-left cursor-pointer focus:outline-hidden"
+                >
+                  {/* Top row: Grip handle when sorting & Map Name (right padding clears Star zone) */}
+                  <div className="flex items-start justify-between gap-2 mb-2 pr-11">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      {isSortingMode && (
+                        <GripVertical className="w-4 h-4 text-amber-400 shrink-0 cursor-grab" />
+                      )}
+                      <div className="min-w-0">
+                        <h3 className="font-extrabold text-sm text-zinc-100 light:text-zinc-950 group-hover:text-white transition-colors truncate">
+                          {map.name}
+                        </h3>
+                        <span className="text-[11px] text-zinc-400 light:text-zinc-600">
+                          {map.callouts.length} Callouts
+                        </span>
+                      </div>
                     </div>
-                  )}
-                  {isSortingMode && (
-                    <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-zinc-900/90 light:bg-white text-zinc-300 light:text-zinc-700 border border-zinc-800 light:border-zinc-300 pointer-events-none">
-                      <span>{isDe ? 'Ziehen' : 'Drag'}</span>
-                      <ChevronRight className="w-3 h-3" />
-                    </div>
-                  )}
+                  </div>
+
+                  {/* Radar Preview Thumbnail */}
+                  <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-zinc-950 light:bg-zinc-200 border border-zinc-800/80 light:border-zinc-300 flex items-center justify-center">
+                    <img
+                      src={resolveAssetPath(map.image)}
+                      alt={`${map.name} Radar`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100 pointer-events-none"
+                      loading="lazy"
+                      draggable={false}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/icon.svg';
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent pointer-events-none" />
+                    {map.lowerImage && (
+                      <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-900/90 light:bg-white text-zinc-300 light:text-zinc-700 border border-zinc-800 light:border-zinc-300 backdrop-blur-xs pointer-events-none">
+                        <Layers className="w-3 h-3 text-zinc-400 light:text-zinc-500" />
+                        <span>{isDe ? '2 Ebenen' : '2 Levels'}</span>
+                      </div>
+                    )}
+                    {isSortingMode && (
+                      <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-zinc-900/90 light:bg-white text-zinc-300 light:text-zinc-700 border border-zinc-800 light:border-zinc-300 pointer-events-none">
+                        <span>{isDe ? 'Ziehen' : 'Drag'}</span>
+                        <ChevronRight className="w-3 h-3" />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             );

@@ -205,12 +205,12 @@ input[type="reset"] {
   user-select: none;
 }
 
-button:active:not(:disabled),
-button.is-pressing:not(:disabled),
-[role="button"]:active:not([aria-disabled="true"]):not([role="switch"]):not(.map-card),
-[role="button"].is-pressing:not([aria-disabled="true"]):not([role="switch"]):not(.map-card),
-.cursor-pointer:active:not(input):not(textarea):not(select):not(svg):not(svg *):not([role="switch"]):not(.map-card):not(.no-press),
-.cursor-pointer.is-pressing:not(input):not(textarea):not(select):not(svg):not(svg *):not([role="switch"]):not(.map-card):not(.no-press),
+button:active:not(:disabled):not([data-card-action="true"]),
+button.is-pressing:not(:disabled):not([data-card-action="true"]),
+[role="button"]:active:not([aria-disabled="true"]):not([role="switch"]):not(.map-card):not(.map-card-trigger),
+[role="button"].is-pressing:not([aria-disabled="true"]):not([role="switch"]):not(.map-card):not(.map-card-trigger),
+.cursor-pointer:active:not(input):not(textarea):not(select):not(svg):not(svg *):not([role="switch"]):not(.map-card):not(.map-card-trigger):not(.no-press):not([data-card-action="true"]),
+.cursor-pointer.is-pressing:not(input):not(textarea):not(select):not(svg):not(svg *):not([role="switch"]):not(.map-card):not(.map-card-trigger):not(.no-press):not([data-card-action="true"]),
 label.cursor-pointer:active,
 label.cursor-pointer.is-pressing,
 input[type="button"]:active:not(:disabled),
@@ -221,6 +221,13 @@ input[type="reset"]:active:not(:disabled) {
   box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 12px rgba(251, 191, 36, 0.35), inset 0 2px 5px rgba(0, 0, 0, 0.45) !important;
 }
 
+/* Dedicated card corner/inline action buttons (e.g. Favorite Star, Edit, Export) stay anchored */
+[data-card-action="true"]:active:not(:disabled) {
+  transform: scale(0.94) !important;
+  filter: brightness(1.15) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85) !important;
+}
+
 /* Switch toggle tactile feedback */
 [role="switch"]:active,
 [role="switch"].is-pressing {
@@ -229,8 +236,8 @@ input[type="reset"]:active:not(:disabled) {
   box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.75) !important;
 }
 
-/* Map cards tactile compression (clear inward feedback & golden rim) */
-.map-card:active,
+/* Map cards tactile compression (disabled whenever pressing/hovering star or action buttons) */
+.map-card:active:not(:has([data-star-zone="true"]:hover)):not(:has([data-star-zone="true"]:active)):not(:has([data-card-action="true"]:hover)):not(:has([data-card-action="true"]:active)),
 .map-card.is-pressing {
   transform: scale(0.96) translateY(2px) !important;
   filter: brightness(1.1) !important;
