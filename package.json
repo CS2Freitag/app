@@ -8,7 +8,7 @@
     "predev": "node scripts/sync-default-backup.mjs",
     "dev": "tsx server.ts",
     "prebuild": "node scripts/sync-default-backup.mjs",
-    "build": "vite build && node scripts/build-ico.cjs && cp dist/index.html dist/404.html",
+    "build": "vite build && node scripts/build-ico.cjs && node scripts/clean-dist.mjs && cp dist/index.html dist/404.html",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import {
   loadStoredMaps,
   saveStoredMaps,
@@ -19,19 +19,31 @@ import { Header } from './components/Header';
 import { FavoritesSection } from './components/FavoritesSection';
 import { SearchBar } from './components/SearchBar';
 import { MapGrid } from './components/MapGrid';
-import { MapEditorModal } from './components/MapEditorModal';
-import { TacticalMapView } from './components/TacticalMapView';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { SettingsModal } from './components/SettingsModal';
-import { CalloutQuizModal } from './components/CalloutQuizModal';
-import { HelpDocsModal } from './components/HelpDocsModal';
 import { BackupSetupModal } from './components/BackupSetupModal';
 import { MapImportConflictModal } from './components/MapImportConflictModal';
-import { ShareTacticModal } from './components/ShareTacticModal';
 import { ExternalLink, ArrowUp, Check, Save, Sparkles, Download } from 'lucide-react';
 import { useAppVersion } from './services/versionService';
-import JSZip from 'jszip';
 import LZString from 'lz-string';
+
+const MapEditorModal = React.lazy(() =>
+  import('./components/MapEditorModal').then((m) => ({ default: m.MapEditorModal }))
+);
+const TacticalMapView = React.lazy(() =>
+  import('./components/TacticalMapView').then((m) => ({ default: m.TacticalMapView }))
+);
+const SettingsModal = React.lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const CalloutQuizModal = React.lazy(() =>
+  import('./components/CalloutQuizModal').then((m) => ({ default: m.CalloutQuizModal }))
+);
+const HelpDocsModal = React.lazy(() =>
+  import('./components/HelpDocsModal').then((m) => ({ default: m.HelpDocsModal }))
+);
+const ShareTacticModal = React.lazy(() =>
+  import('./components/ShareTacticModal').then((m) => ({ default: m.ShareTacticModal }))
+);
 import { decodeCompactTactic } from './utils/tacticCodec';
 import { 
   auth, 
@@ -788,6 +800,7 @@ export default function App() {
 
   // FULL BACKUP EXPORT AS ZIP (Containing JSON + Radar Images folder)
   const handleExportFullBackup = React.useCallback(async () => {
+    const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
     const backupData = {
       type: 'cs2freitag_full_backup',
@@ -860,6 +873,7 @@ export default function App() {
     const file = fileOrFiles as File;
     if (file.name.endsWith('.zip') || file.type.includes('zip')) {
       try {
+        const { default: JSZip } = await import('jszip');
         const zip = new JSZip();
         const loaded = await zip.loadAsync(file);
         const jsonEntry = loaded.file('backup.json') || loaded.file('map.json') || Object.values(loaded.files).find(f => f.name.endsWith('.json'));
@@ -882,6 +896,7 @@ export default function App() {
   // SINGLE MAP EXPORT AS ZIP (Containing map.json + radar images folder)
   const handleExportSingleMap = async (targetMap: MapData) => {
     try {
+      const { default: JSZip } = await import('jszip');
       const zip = new JSZip();
       const payload = {
         type: 'cs2freitag_single_map',
@@ -974,6 +989,7 @@ export default function App() {
   const handleImportSingleMapFile = async (file: File) => {
     try {
       if (file.name.endsWith('.zip') || file.type.includes('zip')) {
+        const { default: JSZip } = await import('jszip');
         const zip = new JSZip();
         const loaded = await zip.loadAsync(file);
         const jsonEntry =
@@ -1184,24 +1200,35 @@ export default function App() {
             </div>
           )}
 
-          <TacticalMapView
-            mapData={selectedMap}
-            onBack={handleCloseMap}
-            onGoHome={handleCloseMap}
-            onUpdateMap={handleSaveMap}
-            onSaveAsMyTactic={handleSaveAsMyTactic}
-            onSyncMap={async (m) => {
-              // Trigger manual cloud sync if requested via the exit prompt
-              if (user) {
-                await syncUserMap(user.uid, m);
-              }
-            }}
-            currentUser={user}
-            lang={lang}
-            initialHighlightedCalloutId={highlightedCalloutId}
-            isAutosaveActive={isAutosaveActive}
-            onOpenBackupSetup={handleOpenBackupSetup}
-          />
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-40 flex items-center justify-center bg-zinc-950 text-zinc-300 text-sm">
+                <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-zinc-800 bg-zinc-900 shadow-xl">
+                  <div className="w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
+                  <span>{isDe ? 'Karte wird geladen…' : 'Loading map…'}</span>
+                </div>
+              </div>
+            }
+          >
+            <TacticalMapView
+              mapData={selectedMap}
+              onBack={handleCloseMap}
+              onGoHome={handleCloseMap}
+              onUpdateMap={handleSaveMap}
+              onSaveAsMyTactic={handleSaveAsMyTactic}
+              onSyncMap={async (m) => {
+                // Trigger manual cloud sync if requested via the exit prompt
+                if (user) {
+                  await syncUserMap(user.uid, m);
+                }
+              }}
+              currentUser={user}
+              lang={lang}
+              initialHighlightedCalloutId={highlightedCalloutId}
+              isAutosaveActive={isAutosaveActive}
+              onOpenBackupSetup={handleOpenBackupSetup}
+            />
+          </Suspense>
         </div>
       ) : (
         /* Home Page / Overview */
@@ -1309,19 +1336,23 @@ export default function App() {
       )}
 
       {/* Map Editor / Add Modal (with integrated Map Pool & Group Management) */}
-      <MapEditorModal
-        isOpen={isEditorOpen}
-        onClose={handleCloseEditor}
-        mapToEdit={mapToEdit}
-        onSaveMap={handleSaveMap}
-        onDeleteMap={handleDeleteMap}
-        customGroups={customGroups}
-        onAddCustomGroup={handleAddCustomGroup}
-        onDeleteCustomGroup={handleDeleteCustomGroup}
-        lang={lang}
-        isAutosaveActive={isAutosaveActive}
-        onOpenBackupSetup={handleOpenBackupSetup}
-      />
+      {isEditorOpen && (
+        <Suspense fallback={null}>
+          <MapEditorModal
+            isOpen={isEditorOpen}
+            onClose={handleCloseEditor}
+            mapToEdit={mapToEdit}
+            onSaveMap={handleSaveMap}
+            onDeleteMap={handleDeleteMap}
+            customGroups={customGroups}
+            onAddCustomGroup={handleAddCustomGroup}
+            onDeleteCustomGroup={handleDeleteCustomGroup}
+            lang={lang}
+            isAutosaveActive={isAutosaveActive}
+            onOpenBackupSetup={handleOpenBackupSetup}
+          />
+        </Suspense>
+      )}
 
       {/* Quick Backup / Autosave Setup Modal */}
       <BackupSetupModal
@@ -1333,85 +1364,99 @@ export default function App() {
       />
 
       {/* Settings & Full Backup Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={handleCloseSettings}
-        maps={maps}
-        favorites={favorites}
-        lang={lang}
-        onToggleLanguage={handleToggleLanguage}
-        onExportFullBackup={handleExportFullBackup}
-        onExportFullBackupJson={handleExportFullBackupJson}
-        onImportFullBackup={handleImportFullBackup}
-        onExportSingleMap={handleExportSingleMap}
-        onImportSingleMapFile={handleImportSingleMapFile}
-        onResetDefaults={handleResetDefaults}
-        currentUser={user}
-        onLogin={handleLogin}
-        onLogout={handleLogout}
-        onUploadToCloud={handleUploadToCloud}
-        onDownloadFromCloud={handleDownloadFromCloud}
-        isAutosaveEnabled={isAutosaveEnabled}
-        onToggleAutosave={handleToggleAutosave}
-        isAutoCloudSyncEnabled={isAutoCloudSyncEnabled}
-        onToggleAutoCloudSync={handleToggleAutoCloudSync}
-        connectedFileName={connectedFileName}
-        lastAutosaveTs={lastAutosaveTs}
-        onChooseSaveLocation={handleChooseSaveLocation}
-        onManualSaveNow={handleManualSaveNow}
-        onLoadFromFileLocation={handleLoadFromFileLocation}
-        onDisconnectFileLocation={handleDisconnectFileLocation}
-        onOpenInstallationHelp={handleOpenInstallationHelp}
-      />
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={handleCloseSettings}
+            maps={maps}
+            favorites={favorites}
+            lang={lang}
+            onToggleLanguage={handleToggleLanguage}
+            onExportFullBackup={handleExportFullBackup}
+            onExportFullBackupJson={handleExportFullBackupJson}
+            onImportFullBackup={handleImportFullBackup}
+            onExportSingleMap={handleExportSingleMap}
+            onImportSingleMapFile={handleImportSingleMapFile}
+            onResetDefaults={handleResetDefaults}
+            currentUser={user}
+            onLogin={handleLogin}
+            onLogout={handleLogout}
+            onUploadToCloud={handleUploadToCloud}
+            onDownloadFromCloud={handleDownloadFromCloud}
+            isAutosaveEnabled={isAutosaveEnabled}
+            onToggleAutosave={handleToggleAutosave}
+            isAutoCloudSyncEnabled={isAutoCloudSyncEnabled}
+            onToggleAutoCloudSync={handleToggleAutoCloudSync}
+            connectedFileName={connectedFileName}
+            lastAutosaveTs={lastAutosaveTs}
+            onChooseSaveLocation={handleChooseSaveLocation}
+            onManualSaveNow={handleManualSaveNow}
+            onLoadFromFileLocation={handleLoadFromFileLocation}
+            onDisconnectFileLocation={handleDisconnectFileLocation}
+            onOpenInstallationHelp={handleOpenInstallationHelp}
+          />
+        </Suspense>
+      )}
 
       {/* Help & App Explanations Modal */}
-      <HelpDocsModal
-        isOpen={isHelpOpen}
-        onClose={() => setIsHelpOpen(false)}
-        lang={lang}
-        initialSection={helpInitialSection}
-      />
+      {isHelpOpen && (
+        <Suspense fallback={null}>
+          <HelpDocsModal
+            isOpen={isHelpOpen}
+            onClose={() => setIsHelpOpen(false)}
+            lang={lang}
+            initialSection={helpInitialSection}
+          />
+        </Suspense>
+      )}
 
       {/* Global Load & QR Scan Modal for Eigene Taktiken */}
       {isGlobalLoadTacticOpen && (
-        <ShareTacticModal
-          isOpen={isGlobalLoadTacticOpen}
-          onClose={() => setIsGlobalLoadTacticOpen(false)}
-          mapData={maps[0]}
-          shareUrl={`${window.location.origin}${window.location.pathname}`}
-          defaultTitle={lang === 'de' ? 'Neue Taktik' : 'New Tactic'}
-          tacticState={{ drawings: [], utilities: [], players: [] }}
-          onSaveAsMyTactic={(title) => {}}
-          onLoadTacticState={(loadedState, title) => {
-            setIsGlobalLoadTacticOpen(false);
-            const baseMap = maps[0];
-            const tacticTitle = title || `${baseMap.name} - Taktik`;
-            const tacticMapInstance: MapData = {
-              ...baseMap,
-              id: `shared_temp_${Date.now()}`,
-              name: `${baseMap.name} - ${tacticTitle}`,
-              isCustomTactic: true,
-              baseMapId: baseMap.id,
-              tacticData: loadedState,
-            };
-            setSelectedMap(tacticMapInstance);
-            setSharedTacticNotification({
-              tacticMap: tacticMapInstance,
-              tacticTitle,
-            });
-          }}
-          lang={lang}
-        />
+        <Suspense fallback={null}>
+          <ShareTacticModal
+            isOpen={isGlobalLoadTacticOpen}
+            onClose={() => setIsGlobalLoadTacticOpen(false)}
+            mapData={maps[0]}
+            shareUrl={`${window.location.origin}${window.location.pathname}`}
+            defaultTitle={lang === 'de' ? 'Neue Taktik' : 'New Tactic'}
+            tacticState={{ drawings: [], utilities: [], players: [] }}
+            onSaveAsMyTactic={(title) => {}}
+            onLoadTacticState={(loadedState, title) => {
+              setIsGlobalLoadTacticOpen(false);
+              const baseMap = maps[0];
+              const tacticTitle = title || `${baseMap.name} - Taktik`;
+              const tacticMapInstance: MapData = {
+                ...baseMap,
+                id: `shared_temp_${Date.now()}`,
+                name: `${baseMap.name} - ${tacticTitle}`,
+                isCustomTactic: true,
+                baseMapId: baseMap.id,
+                tacticData: loadedState,
+              };
+              setSelectedMap(tacticMapInstance);
+              setSharedTacticNotification({
+                tacticMap: tacticMapInstance,
+                tacticTitle,
+              });
+            }}
+            lang={lang}
+          />
+        </Suspense>
       )}
 
       {/* Callout Trainer / Quiz Modal */}
-      <CalloutQuizModal
-        isOpen={isQuizOpen}
-        onClose={() => setIsQuizOpen(false)}
-        maps={maps}
-        favorites={favorites}
-        lang={lang}
-      />
+      {isQuizOpen && (
+        <Suspense fallback={null}>
+          <CalloutQuizModal
+            isOpen={isQuizOpen}
+            onClose={() => setIsQuizOpen(false)}
+            maps={maps}
+            favorites={favorites}
+            lang={lang}
+          />
+        </Suspense>
+      )}
 
       {/* Single Map Import Conflict Modal (Overwrite vs. Rename with -Neu1) */}
       {conflictIncomingMap && conflictExistingMap && (

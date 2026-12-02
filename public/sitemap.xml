@@ -5,20 +5,20 @@
 >
   <url>
     <loc>https://cs2freitag.github.io/app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
 
-    <!-- App- & Utility-Vorschaubilder (PWA Stand v3.150) -->
+    <!-- CS2Freitag Showcase- & Hilfe-Bilder für die Google-Suche -->
     <image:image>
-      <image:loc>https://cs2freitag.github.io/app/screenshot-desktop.png</image:loc>
-      <image:title>CS2Freitag – CS2 Callouts, Quiz, Taktik &amp; Utility Planer</image:title>
-      <image:caption>Desktop-Übersicht des interaktiven CS2 Callout-Trainers, Quiz (inkl. 40s-C4-Challenge), Taktik-Boards und Utility-Planers</image:caption>
+      <image:loc>https://cs2freitag.github.io/app/showcase-overview.png</image:loc>
+      <image:title>CS2Freitag – Plane. Teile. Gewinne. Taktik-Editor, Callout Trainer &amp; Quiz für CS2</image:title>
+      <image:caption>CS2Freitag Übersicht: Interaktiver CS2 Taktik-Editor (Cobblestone, Mirage, Dust II, Inferno, Ancient), Callout-Trainer mit 40s-C4-Challenge, Utility-Lineups und Cloud-Backup</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://cs2freitag.github.io/app/screenshot-mobile.png</image:loc>
-      <image:title>CS2Freitag Mobile – CS2 Callout Quiz &amp; Radar</image:title>
-      <image:caption>Mobile Offline-PWA-Ansicht für CS2 Callout-Quiz, Favoriten und Taktik-Karten</image:caption>
+      <image:loc>https://cs2freitag.github.io/app/showcase-editor.png</image:loc>
+      <image:title>CS2Freitag Taktik-Editor im Darkmode – Desktop &amp; Smartphone</image:title>
+      <image:caption>Darkmode Taktik-Editor für Counter-Strike 2 mit Mehrfachauswahl, Gruppierung, Ebenenverwaltung, Versionshistorie, automatischen Backups und Smartphone-Ansicht</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild8.png</image:loc>
@@ -32,185 +32,33 @@
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild4.png</image:loc>
-      <image:title>CS2Freitag Taktik-Board &amp; Zeichenwerkzeuge</image:title>
-      <image:caption>Interaktives Taktik-Board mit Callouts, farbigen Bereichen, Pfeilen, Linien, Utility-Granaten und T/CT-Markern</image:caption>
+      <image:title>CS2Freitag Taktik-Board &amp; Radar</image:title>
+      <image:caption>Interaktives CS2 Taktik-Board mit Callouts, farbigen Zonen, Linien, Pfeilen und Utility-Granaten</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild1.png</image:loc>
-      <image:title>CS2Freitag Karten-Pool &amp; Favoriten-Übersicht</image:title>
-      <image:caption>Übersicht aller 28 CS2-Karten (Active Duty, Reserve, Hostage &amp; Wingman 2v2) mit Suche, Favoriten und eigenen Taktiken</image:caption>
+      <image:title>CS2Freitag Karten-Pool &amp; Favoriten</image:title>
+      <image:caption>Schnellzugriff auf alle CS2-Karten, Active-Duty-Pool, Favoriten und eigene Taktiken</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild6.png</image:loc>
-      <image:title>CS2Freitag Bereichs- &amp; Polygon-Werkzeug</image:title>
-      <image:caption>Präzise Polygon-Zonen und benannte Map-Bereiche mit Farbwahl, Deckkraft und Drehregler</image:caption>
+      <image:title>CS2Freitag Bereichs- &amp; Polygon-Tool</image:title>
+      <image:caption>Präzise Polygon-Zonen mit Eckpunkten, Farbauswahl, Deckkraft und Drehregler</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild5.png</image:loc>
-      <image:title>CS2Freitag Callout-Bearbeitungsmodi</image:title>
-      <image:caption>Callout-Editor für neue Spots, Einzel-Bearbeitung und benutzerdefinierte Karten</image:caption>
+      <image:title>CS2Freitag Callout-Bearbeitungs-Modi</image:title>
+      <image:caption>Alles bearbeiten, fokussierte Einzel-Bearbeitung oder neue Callouts anlegen</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild3.png</image:loc>
-      <image:title>CS2Freitag Callout-Quiz, Google Cloud-Sync &amp; Autosave</image:title>
-      <image:caption>Callout-Lernquiz mit 40s-C4-Challenge, Schwachstellen-Modus, Google Cloud-Sync und lokalem Datei-Autosave</image:caption>
+      <image:title>CS2Freitag Quiz, Cloud &amp; Backup</image:title>
+      <image:caption>CS2 Callout-Trainer / Lern-Quiz, Google-Cloud-Sync und ZIP-/JSON-Backup</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://cs2freitag.github.io/app/bild2.png</image:loc>
-      <image:title>CS2Freitag PWA-Installation &amp; Offline-Nutzung</image:title>
-      <image:caption>Installation als Offline-App (PWA) auf Windows, Android und iOS mit lokalem Sicherungsschutz</image:caption>
-    </image:image>
-
-    <!-- CS2 Karten & Radar-Bilder (Active Duty, Reserve, Hostage & Wingman 2v2) -->
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/inferno.png</image:loc>
-      <image:title>CS2 Inferno Callouts &amp; Banana Utility Radar</image:title>
-      <image:caption>Inferno Callouts (42) inkl. Banana, Car, Coffins, Construction, Pit und Apps sowie Smoke-Lineups</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/mirage.png</image:loc>
-      <image:title>CS2 Mirage Callouts &amp; Utility Tactic Radar</image:title>
-      <image:caption>Mirage Callouts (35) inkl. Palace, Window, Connector, Jungle, Stairs und Apartments</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/dust2.png</image:loc>
-      <image:title>CS2 Dust2 Callouts Radar Map</image:title>
-      <image:caption>Dust II Callouts (23) inkl. Long Doors, Pit, Catwalk, Xbox und Upper Tunnels</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/ancient.png</image:loc>
-      <image:title>CS2 Ancient Callouts Radar Map</image:title>
-      <image:caption>Ancient Callouts (27) inkl. Mid, Donut, Temple, Cave und B Site</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/anubis.png</image:loc>
-      <image:title>CS2 Anubis Callouts Radar Map</image:title>
-      <image:caption>Anubis Callouts (27) inkl. Canal, Bridge, Connector, Catwalk und Ruins</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/nuke.png</image:loc>
-      <image:title>CS2 Nuke Callouts Radar Map (Obere Ebene)</image:title>
-      <image:caption>Nuke Callouts (14) Obere Ebene inkl. Outside, Secret, Hut, Ramp und Silo</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/nuke_lower.png</image:loc>
-      <image:title>CS2 Nuke Callouts Radar Map (Untere Ebene)</image:title>
-      <image:caption>Nuke Untere Ebene (B-Site, Vents, Decon &amp; Control) für Taktik-Planung</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/cache.png</image:loc>
-      <image:title>CS2 Cache Callouts Radar Map</image:title>
-      <image:caption>Cache Callouts (28) inkl. A Long, Garage, Red, Truck und Connector</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/cobblestone.png</image:loc>
-      <image:title>CS2 Cobblestone Callouts Radar Map</image:title>
-      <image:caption>Cobblestone Callouts (31) inkl. Drop, Connector, Chicken, B Main und CT Ramp</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/overpass.png</image:loc>
-      <image:title>CS2 Overpass Callouts Radar Map</image:title>
-      <image:caption>Overpass Callouts (15) inkl. Monster, Connector, Toilets und Fountain</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/train.png</image:loc>
-      <image:title>CS2 Train Callouts Radar Map (Obere Ebene)</image:title>
-      <image:caption>Train Callouts (28) inkl. Popdog, Ivy, Heaven, Hell und Connector</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/train_lower.png</image:loc>
-      <image:title>CS2 Train Callouts Radar Map (Untere Ebene)</image:title>
-      <image:caption>Train Untere Ebene für zweistöckige Taktiken und Utility-Lineups</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/vertigo.png</image:loc>
-      <image:title>CS2 Vertigo Callouts Radar Map (Obere Ebene)</image:title>
-      <image:caption>Vertigo Callouts (25) Obere Ebene inkl. A Ramp, Mid, Elevator, Stairs und B Site</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/vertigo_lower.png</image:loc>
-      <image:title>CS2 Vertigo Callouts Radar Map (Untere Ebene)</image:title>
-      <image:caption>Vertigo Untere Ebene (T Spawn, Mid-Unterführung &amp; Rampen-Zugang)</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/italy.png</image:loc>
-      <image:title>CS2 Italy Callouts Radar Map</image:title>
-      <image:caption>Italy Callouts (14) inkl. T House, Balcony, Bridge, Wine Cellar, Market und Apartments</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/shelter.png</image:loc>
-      <image:title>CS2 Shelter Callouts Radar Map</image:title>
-      <image:caption>Shelter Callouts (10) für Hostage-Strategien und Taktik-Planung</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/office.png</image:loc>
-      <image:title>CS2 Office Callouts Radar Map</image:title>
-      <image:caption>Office Callouts (5) für Hostage-Runden und Positionstraining</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/agency.png</image:loc>
-      <image:title>CS2 Agency Callouts Radar Map</image:title>
-      <image:caption>Agency Radar Map inkl. Hostage-Callouts</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/assault.png</image:loc>
-      <image:title>CS2 Assault Radar Map</image:title>
-      <image:caption>Assault Hostage Radar Map im CS2Freitag Karten-Pool</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/tuscan.png</image:loc>
-      <image:title>CS2 Tuscan Callouts Radar Map</image:title>
-      <image:caption>Tuscan Callouts (5) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/mills.png</image:loc>
-      <image:title>CS2 Mills Callouts Radar Map</image:title>
-      <image:caption>Mills Callouts (5) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/thera.png</image:loc>
-      <image:title>CS2 Thera (Santorini) Callouts Radar Map</image:title>
-      <image:caption>Thera / Santorini Callouts (5) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/fachwerk.png</image:loc>
-      <image:title>CS2 Fachwerk Callouts Radar Map</image:title>
-      <image:caption>Fachwerk Callouts (5) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/boulder.png</image:loc>
-      <image:title>CS2 Boulder Radar Map</image:title>
-      <image:caption>Boulder Radar Map im Reserve-Pool von CS2Freitag</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/debris.png</image:loc>
-      <image:title>CS2 Debris 2v2 Wingman Callouts Radar Map</image:title>
-      <image:caption>Debris Wingman 2v2 Callouts (3) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/eldorado.png</image:loc>
-      <image:title>CS2 El Dorado 2v2 Wingman Callouts Radar Map</image:title>
-      <image:caption>El Dorado Wingman 2v2 Callouts (3) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/lake.png</image:loc>
-      <image:title>CS2 Lake 2v2 Wingman Callouts Radar Map</image:title>
-      <image:caption>Lake Wingman 2v2 Callouts (3) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/memento.png</image:loc>
-      <image:title>CS2 Memento 2v2 Wingman Callouts Radar Map</image:title>
-      <image:caption>Memento Wingman 2v2 Callouts (3) und Taktik-Radar</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/poseidon.png</image:loc>
-      <image:title>CS2 Poseidon 2v2 Wingman Radar Map</image:title>
-      <image:caption>Poseidon Wingman 2v2 Radar Map im CS2Freitag Karten-Pool</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://cs2freitag.github.io/app/maps/rialto.png</image:loc>
-      <image:title>CS2 Rialto 2v2 Wingman Radar Map</image:title>
-      <image:caption>Rialto Wingman 2v2 Radar Map im CS2Freitag Karten-Pool</image:caption>
+      <image:title>CS2Freitag PWA &amp; Offline-App</image:title>
+      <image:caption>Als Offline-App (PWA) auf Windows, Android oder iPhone installieren mit Autosave</image:caption>
     </image:image>
   </url>
 </urlset>

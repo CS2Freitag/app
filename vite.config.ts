@@ -20,57 +20,7 @@ export default defineConfig(({ mode }) => {
         filename: 'sw.ts',
         injectRegister: null,
         registerType: 'prompt',
-        manifest: {
-          id: base,
-          name: 'CS2Freitag - Counter-Strike 2 Callouts',
-          short_name: 'CS2Freitag',
-          description: 'Moderne PWA für CS2 Callouts aller offiziellen Karten mit interaktiver Taktik-Karte, Offline-Funktion, Suche und Favoriten.',
-          theme_color: '#09090b',
-          background_color: '#09090b',
-          display: 'standalone',
-          display_override: ['standalone', 'window-controls-overlay'],
-          orientation: 'any',
-          start_url: base,
-          scope: base,
-          lang: 'de',
-          categories: ['games', 'utilities'],
-          icons: [
-            {
-              src: `${base}pwa-192x192.png`,
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: `${base}pwa-512x512.png`,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: `${base}pwa-maskable-512x512.png`,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-          screenshots: [
-            {
-              src: `${base}screenshot-desktop.png`,
-              sizes: '1280x720',
-              type: 'image/png',
-              form_factor: 'wide',
-              label: 'CS2Freitag Taktik-Übersicht & Callouts (Desktop)'
-            },
-            {
-              src: `${base}screenshot-mobile.png`,
-              sizes: '1080x1920',
-              type: 'image/png',
-              form_factor: 'narrow',
-              label: 'CS2Freitag Mobile Ansicht'
-            }
-          ]
-        },
+        manifest: false,
         injectManifest: {
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MiB
           globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'screenshot-*.png', 'ct.png', 'T.png', 'manifest.json'],

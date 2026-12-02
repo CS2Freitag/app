@@ -1,15 +1,28 @@
 {
-  "version": "3.152",
+  "version": "3.153",
   "major": 3,
-  "patch": 152,
-  "releaseDate": "2026-11-28",
-  "title": "Update v3.152: Favoriten-Sortierung per Verschieben statt Tauschen",
-  "description": "Verbessert das Sortieren der Favoriten-Karten auf Desktop und Touch: Ziel- und Zwischenkarten rücken sauber nach statt während des Ziehens zu tauschen.",
+  "patch": 153,
+  "releaseDate": "2026-12-01",
+  "title": "Update v3.153: Schnellerer Start, schlankere Radar-Bilder & bereinigte PWA/SEO-Struktur",
+  "description": "Optimiert Ladezeiten, entfernt ungenutzte Build-Altlasten, vereinheitlicht das PWA-Manifest und fokussiert die Google-Suche auf die Hilfe- und Showcase-Bilder.",
   "changes": [
-    "Favoriten-Karten werden beim Loslassen auf die Zielposition eingefügt, sodass getroffene Karten ein Feld nach links (bzw. beim Zurückziehen nach hinten) weiterrutschen und der letzte Platz zuverlässig ans Ende setzt",
-    "Touch-Sortierung auf Smartphone/Tablet überarbeitet: verhindert unbeabsichtigtes Tauschen und Scrollen während des Ziehens, reagiert im Sortiermodus sofort und zeigt die Zielmarkierung („Hierhin“ / „Ans Ende“)"
+    "Schnellerer App-Start durch Nachladen (Code-Splitting) von Taktik-Board, Quiz, Hilfe, Einstellungen und ZIP-Backup – vollständig offline-tauglich über den Service Worker",
+    "Über 37 MB eingespart: ungenutzte Altlasten entfernt, Radar-Karten unter gleichem Namen verlustarm komprimiert und temporäre Chat-Uploads dauerhaft vom Build/GitHub-Upload ausgeschlossen",
+    "Doppeltes Web-Manifest auf eine einheitliche Quelle reduziert (alle bestehenden PWA-Installationen, Updates und Offline-Daten bleiben vollständig erhalten) sowie Zoom-Barrierefreiheit verbessert",
+    "Google-Suche & Sitemap gezielt auf die 8 Hilfe-Bilder sowie die beiden neuen Showcase-Ansichten ausgerichtet"
   ],
   "history": [
+    {
+      "version": "3.153",
+      "releaseDate": "2026-12-01",
+      "title": "Schnellerer Start, schlankere Radar-Bilder & bereinigte PWA/SEO-Struktur",
+      "changes": [
+        "Schnellerer App-Start durch Nachladen (Code-Splitting) von Taktik-Board, Quiz, Hilfe, Einstellungen und ZIP-Backup – vollständig offline-tauglich über den Service Worker",
+        "Über 37 MB eingespart: ungenutzte Altlasten entfernt, Radar-Karten unter gleichem Namen verlustarm komprimiert und temporäre Chat-Uploads dauerhaft vom Build/GitHub-Upload ausgeschlossen",
+        "Doppeltes Web-Manifest auf eine einheitliche Quelle reduziert (alle bestehenden PWA-Installationen, Updates und Offline-Daten bleiben vollständig erhalten) sowie Zoom-Barrierefreiheit verbessert",
+        "Google-Suche & Sitemap gezielt auf die 8 Hilfe-Bilder sowie die beiden neuen Showcase-Ansichten ausgerichtet"
+      ]
+    },
     {
       "version": "3.152",
       "releaseDate": "2026-11-28",
